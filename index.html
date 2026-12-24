@@ -43,6 +43,11 @@ button:disabled{opacity:.45;cursor:default}
 ul{list-style:none;margin:0;padding:0}
 li{padding:9px 0;border-bottom:1px solid #17203d40;display:flex;justify-content:space-between;gap:12px}
 .small{font-size:16px}
+.over{background:#c4162f}
+.over #play{color:#fff}
+.over #play button,.over #clock{color:#fff;border-color:#fff}
+.over .card{color:var(--ink)}
+.over button:focus-visible{outline-color:#fff}
 </style>
 </head>
 <body>
@@ -82,7 +87,7 @@ function option(box, type, name, text, checked, change) {
   i.type = type; i.name = name; i.checked = checked; i.onchange = () => change(i.checked);
   s.textContent = text; l.append(i, s); box.append(l);
 }
-[[60, "60 s"], [90, "90 s"], [120, "2 min"], [0, "Bez limitu"]].forEach(([v, t]) =>
+[[30, "30 s"], [45, "45 s"], [60, "60 s"], [90, "90 s"], [120, "2 min"], [0, "Bez limitu"]].forEach(([v, t]) =>
   option($("times"), "radio", "time", t, v === time, () => { time = v; save("kal-time", v) }));
 names.forEach(c => option($("cats"), "checkbox", "cat", c, cats.includes(c), on => {
   cats = on ? [...cats, c] : cats.filter(x => x !== c); save("kal-cats", cats); info();
@@ -104,25 +109,29 @@ function draw() {
   current = free[Math.floor(Math.random() * free.length)];
   used.add(current.w); save("kal-used", [...used]);
   $("cat").textContent = current.c; $("word").textContent = current.w;
-  if (time) { deadline = Date.now() + time * 1000; tick() } // każde hasło ma pełny czas
+  timeUp(false); clearInterval(ticker);
+  if (time) { deadline = Date.now() + time * 1000; tick(); ticker = setInterval(tick, 200) } // każde hasło ma pełny czas
 }
 function tick() {
   const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   $("clock").textContent = s; $("clock").className = s <= 10 ? "low" : "";
-  if (!s) finish();
+  if (!s) { clearInterval(ticker); timeUp(true); navigator.vibrate?.(400) } // hasło zostaje do kliknięcia
+}
+function timeUp(on) {
+  document.body.classList.toggle("over", on);
+  document.querySelector("[name=theme-color]").content = on ? "#c4162f" : "#ffd23f";
 }
 async function begin() {
   history = []; current = null; $("score").textContent = 0;
   clearInterval(ticker); $("clock").textContent = ""; $("clock").className = "";
   draw(); show("play");
-  if (time) ticker = setInterval(tick, 200);
   try { lock = await navigator.wakeLock?.request("screen") } catch {}
 }
 function mark(ok) {
   history.push({ w: current.w, ok }); $("score").textContent = history.filter(x => x.ok).length; draw();
 }
 function finish() {
-  clearInterval(ticker); lock?.release(); lock = null; navigator.vibrate?.(400);
+  clearInterval(ticker); timeUp(false); lock?.release(); lock = null;
   history.push({ w: current.w, ok: false });
   $("result").textContent = `Koniec! Zgadnięte: ${history.filter(x => x.ok).length}`;
   $("list").replaceChildren(...history.map(x => {
