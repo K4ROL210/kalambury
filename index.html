@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalambury na odwrót</title>
+<meta name="description" content="Jedna osoba mówi, co zrobić z ciałem. Druga to robi i zgaduje hasło.">
+<meta name="theme-color" content="#ffd23f">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#17203d;--sun:#ffd23f;--paper:#fff8e1;--go:#0b7a55;--focus:#1747d1}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 18px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh;max-width:620px;margin:auto;display:flex;flex-direction:column;gap:22px;
+padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+h1,h2,.word{font-weight:900;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(42px,13vw,72px)}
+h2{font-size:clamp(34px,9vw,52px)}
+p{margin:0}
+h2:focus{outline:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:800;padding:0;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;padding:10px 15px;border:2px solid var(--ink);border-radius:99px;font-size:16px}
+.opts input:checked+span{background:var(--ink);color:#fff}
+.opts input:focus-visible+span,button:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+button{font:inherit;font-weight:800;color:var(--ink);border:2px solid var(--ink);border-radius:18px;background:transparent;min-height:60px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--ink);color:#fff;font-size:22px;min-height:70px}
+.link{border:0;min-height:44px;padding:6px;text-decoration:underline;font-size:16px}
+.push{margin-top:auto}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+#clock{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.low{color:#b3132b}
+.card{flex:1;background:var(--paper);border-radius:28px;padding:28px 22px;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;min-height:240px}
+.word{font-size:clamp(34px,10.5vw,62px);overflow-wrap:break-word}
+.pair{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.pair button{min-height:84px;font-size:21px}
+.ok{background:var(--go);color:#fff;border-color:var(--go)}
+ul{list-style:none;margin:0;padding:0}
+li{padding:9px 0;border-bottom:1px solid #17203d40;display:flex;justify-content:space-between;gap:12px}
+.small{font-size:16px}
+</style>
+</head>
+<body>
+<main id="start">
+  <h1>Kalambury na odwrót</h1>
+  <p>Trzymasz telefon? Mów partnerowi, co ma zrobić z ciałem. Nie zdradzaj hasła: partner rusza się i zgaduje.</p>
+  <fieldset><legend>Czas rundy</legend><div class="opts" id="times"></div></fieldset>
+  <fieldset><legend>Kategorie</legend><div class="opts" id="cats"></div></fieldset>
+  <p class="small" id="left" aria-live="polite"></p>
+  <button class="main push" id="go">Zacznij rundę</button>
+  <button class="link" id="reset">Przywróć wszystkie hasła</button>
+</main>
+<main id="play" hidden>
+  <div class="top"><span id="clock" role="timer"></span><span>Zgadnięte: <span id="score">0</span></span></div>
+  <div class="card" aria-live="polite"><p id="cat"></p><p class="word" id="word"></p></div>
+  <div class="pair"><button id="skip">Pomiń</button><button class="ok" id="ok">Zgadnięte</button></div>
+  <button class="link" id="stop">Zakończ rundę</button>
+</main>
+<main id="end" hidden>
+  <h2 id="result" tabindex="-1"></h2>
+  <ul id="list"></ul>
+  <button class="main push" id="again">Następna runda</button>
+  <button class="link" id="home">Zmień ustawienia</button>
+</main>
+<script src="hasla.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+const names = Object.keys(HASLA);
+let used = new Set(load("kal-used", []));
+let time = load("kal-time", 60), cats = load("kal-cats", names).filter(c => names.includes(c));
+let current, history, deadline, ticker, lock;
+
+function option(box, type, name, text, checked, change) {
+  const l = document.createElement("label"), i = document.createElement("input"), s = document.createElement("span");
+  i.type = type; i.name = name; i.checked = checked; i.onchange = () => change(i.checked);
+  s.textContent = text; l.append(i, s); box.append(l);
+}
+[[60, "60 s"], [90, "90 s"], [120, "2 min"], [0, "Bez limitu"]].forEach(([v, t]) =>
+  option($("times"), "radio", "time", t, v === time, () => { time = v; save("kal-time", v) }));
+names.forEach(c => option($("cats"), "checkbox", "cat", c, cats.includes(c), on => {
+  cats = on ? [...cats, c] : cats.filter(x => x !== c); save("kal-cats", cats); info();
+}));
+
+const pool = () => cats.flatMap(c => HASLA[c].map(w => ({ c, w })));
+function info() {
+  const all = pool(), n = all.filter(x => !used.has(x.w)).length;
+  $("left").textContent = all.length ? `Niewykorzystane hasła: ${n} z ${all.length}` : "Wybierz co najmniej jedną kategorię.";
+  $("go").disabled = !all.length;
+}
+function show(id) { ["start", "play", "end"].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0) }
+function draw() {
+  let free = pool().filter(x => !used.has(x.w));
+  if (!free.length) { // pula wyczerpana: zaczynamy ją od nowa
+    pool().forEach(x => used.delete(x.w));
+    free = pool().filter(x => x.w !== current?.w);
+  }
+  current = free[Math.floor(Math.random() * free.length)];
+  used.add(current.w); save("kal-used", [...used]);
+  $("cat").textContent = current.c; $("word").textContent = current.w;
+}
+function tick() {
+  const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  $("clock").textContent = s; $("clock").className = s <= 10 ? "low" : "";
+  if (!s) finish();
+}
+async function begin() {
+  history = []; current = null; $("score").textContent = 0; draw(); show("play");
+  clearInterval(ticker); $("clock").textContent = ""; $("clock").className = "";
+  if (time) { deadline = Date.now() + time * 1000; tick(); ticker = setInterval(tick, 200) }
+  try { lock = await navigator.wakeLock?.request("screen") } catch {}
+}
+function mark(ok) {
+  history.push({ w: current.w, ok }); $("score").textContent = history.filter(x => x.ok).length; draw();
+}
+function finish() {
+  clearInterval(ticker); lock?.release(); lock = null; navigator.vibrate?.(400);
+  history.push({ w: current.w, ok: false });
+  $("result").textContent = `Koniec! Zgadnięte: ${history.filter(x => x.ok).length}`;
+  $("list").replaceChildren(...history.map(x => {
+    const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("strong");
+    a.textContent = x.w; b.textContent = x.ok ? "Tak" : "Nie"; li.append(a, b); return li;
+  }));
+  show("end"); $("result").focus();
+}
+$("go").onclick = $("again").onclick = begin;
+$("ok").onclick = () => mark(true);
+$("skip").onclick = () => mark(false);
+$("stop").onclick = finish;
+$("home").onclick = () => { info(); show("start") };
+$("reset").onclick = () => { used.clear(); save("kal-used", []); info() };
+info();
+</script>
+</body>
+</html>
