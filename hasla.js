@@ -4,13 +4,13 @@ const HASLA = {
     "Skok na nartach", "Gra w golfa", "Stanie na rękach", "Podnoszenie sztangi", "Rzut oszczepem",
     "Pchnięcie kulą", "Rzut dyskiem", "Skok w dal", "Skok przez płotki", "Start sprintera z bloków",
     "Pływanie kraulem", "Pływanie żabką", "Skok do wody na główkę", "Wiosłowanie w kajaku", "Surfing",
-    "Jazda na snowboardzie", "Zjazd slalomem na nartach", "Bieg na nartach", "Jazda figurowa na lodzie", "Jazda na deskorolce",
+    "Jazda na snowboardzie", "Zjazd slalomem na nartach", "Bieg na nartach", "Jazda figurowa na lodzie", "Łyżwiarstwo szybkie", "Jazda na deskorolce",
     "Jazda na rowerze", "Jazda konna", "Strzelanie z łuku", "Boks", "Walka sumo",
     "Szermierka", "Kopnięcie karate", "Serwis w tenisie", "Gra w squasha", "Gra w ping-ponga",
-    "Odbicie siatkarskie", "Rzut do kosza", "Rzut karny w piłce nożnej", "Obrona bramkarza", "Wrzut piłki z autu",
+    "Siatkówka", "Koszykówka", "Rzut karny w piłce nożnej", "Obrona bramkarza", "Wrzut piłki z autu",
     "Gra w kręgle", "Gra w bilard", "Rzucanie lotkami do tarczy", "Skakanie na skakance", "Robienie pompek",
     "Robienie brzuszków", "Przysiady", "Pajacyki", "Podciąganie na drążku", "Kręcenie hula-hopem",
-    "Wspinaczka po ściance", "Przeciąganie liny", "Curling", "Uderzenie kijem baseballowym", "Joga: pozycja drzewa"
+    "Wspinaczka", "Przeciąganie liny", "Curling", "Uderzenie kijem baseballowym", "Joga: pozycja drzewa"
   ],
   "Łazienka i uroda": [
     "Mycie zębów", "Golenie się", "Branie prysznica", "Mycie włosów", "Suszenie włosów suszarką",
