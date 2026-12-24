@@ -4,7 +4,7 @@ const HASLA = {
     "Skok na nartach", "Gra w golfa", "Stanie na rękach", "Podnoszenie sztangi", "Rzut oszczepem",
     "Pchnięcie kulą", "Rzut dyskiem", "Skok w dal", "Skok przez płotki", "Start sprintera z bloków",
     "Pływanie kraulem", "Pływanie żabką", "Skok do wody na główkę", "Wiosłowanie w kajaku", "Surfing",
-    "Jazda na snowboardzie", "Zjazd slalomem na nartach", "Bieg na nartach", "Jazda figurowa na lodzie", "Łyżwiarstwo szybkie", "Jazda na deskorolce",
+    "Jazda na snowboardzie", "Zjazd slalomem na nartach", "Bieg na nartach", "Jazda figurowa na lodzie", "Łyżwiarstwo", "Jazda na deskorolce",
     "Jazda na rowerze", "Jazda konna", "Strzelanie z łuku", "Boks", "Walka sumo",
     "Szermierka", "Kopnięcie karate", "Serwis w tenisie", "Gra w squasha", "Gra w ping-ponga",
     "Siatkówka", "Koszykówka", "Rzut karny w piłce nożnej", "Obrona bramkarza", "Wrzut piłki z autu",
@@ -58,6 +58,7 @@ const HASLA = {
     "Chodzenie po linie", "Gra w klasy", "Zabawa w chowanego", "Puszczanie baniek mydlanych", "Opalanie się na leżaku",
     "Puszczanie kaczek na wodzie", "Rozbijanie namiotu", "Grzanie się przy ognisku", "Zbieranie grzybów", "Patrzenie przez lornetkę",
     "Jazda kolejką górską", "Skok na bungee", "Skok ze spadochronem", "Gra na konsoli", "Układanie kostki Rubika",
-    "Rozdawanie kart", "Rzut kostką do gry", "Sztuczka z królikiem z kapelusza", "Huśtanie się na huśtawce", "Oświadczyny"
+    "Rozdawanie kart", "Rzut kostką do gry", "Sztuczka z królikiem z kapelusza", "Huśtanie się na huśtawce", "Oświadczyny",
+    "Medytacja", "Wykrywacz metalu"
   ]
 };
