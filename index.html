@@ -49,7 +49,7 @@ li{padding:9px 0;border-bottom:1px solid #17203d40;display:flex;justify-content:
 <main id="start">
   <h1>Kalambury na odwrót</h1>
   <p>Trzymasz telefon? Mów partnerowi, co ma zrobić z ciałem. Nie zdradzaj hasła: partner rusza się i zgaduje.</p>
-  <fieldset><legend>Czas rundy</legend><div class="opts" id="times"></div></fieldset>
+  <fieldset><legend>Czas na hasło</legend><div class="opts" id="times"></div></fieldset>
   <fieldset><legend>Kategorie</legend><div class="opts" id="cats"></div></fieldset>
   <p class="small" id="left" aria-live="polite"></p>
   <button class="main push" id="go">Zacznij rundę</button>
@@ -104,6 +104,7 @@ function draw() {
   current = free[Math.floor(Math.random() * free.length)];
   used.add(current.w); save("kal-used", [...used]);
   $("cat").textContent = current.c; $("word").textContent = current.w;
+  if (time) { deadline = Date.now() + time * 1000; tick() } // każde hasło ma pełny czas
 }
 function tick() {
   const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -111,9 +112,10 @@ function tick() {
   if (!s) finish();
 }
 async function begin() {
-  history = []; current = null; $("score").textContent = 0; draw(); show("play");
+  history = []; current = null; $("score").textContent = 0;
   clearInterval(ticker); $("clock").textContent = ""; $("clock").className = "";
-  if (time) { deadline = Date.now() + time * 1000; tick(); ticker = setInterval(tick, 200) }
+  draw(); show("play");
+  if (time) ticker = setInterval(tick, 200);
   try { lock = await navigator.wakeLock?.request("screen") } catch {}
 }
 function mark(ok) {
